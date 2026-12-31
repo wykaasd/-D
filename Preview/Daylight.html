@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山麓マート · 夏日画风对比</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#10191f;--paper:#f8f5e7;--gold:#ffd18a;--dim:#a8b9c2}
+body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94vw,1510px,calc((100vh - 202px)*1.7778));min-width:min(94vw,760px);margin:clamp(12px,3vh,32px) auto}
+header,nav,footer,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:.04em;margin:0}
+h1::before{content:"";display:inline-block;width:8px;height:1em;background:linear-gradient(#ffcc72 0 22%,transparent 22% 31%,#6fc89c 31% 69%,transparent 69% 78%,#ff7662 78%);margin-right:12px;vertical-align:-.06em}
+header span,footer{color:var(--dim);font-size:13px}
+nav{margin:14px 0}
+button,a{color:var(--paper);font:inherit;text-decoration:none}
+button{padding:7px 14px;background:#1a2a32;border:1px solid #354650;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1e252a;font-weight:650}
+button:hover,button:focus-visible{border-color:var(--gold)}
+a{color:#99dcce}a:hover{text-decoration:underline}
+#viewer{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;isolation:isolate;background:#243744;--x:36%}
+#viewer img,#slider{width:100%;height:100%;position:absolute;inset:0;display:block;user-select:none}
+#previous{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#slider{margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#viewer:focus-within{outline:2px solid var(--gold)}
+#bar{position:absolute;left:var(--x);top:0;bottom:0;width:2px;background:var(--paper);box-shadow:0 0 7px #0009}
+#bar:after{content:"‹  ›";display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--paper);color:#193342;font:bold 21px system-ui;box-shadow:0 2px 7px #0004}
+.tag{position:absolute;top:13px;padding:5px 10px;border-radius:3px;color:white;background:#0b1d29cc;letter-spacing:.06em;font-size:13px}
+#old{left:13px}#now{right:13px}
+#viewer.plain #bar,#viewer.plain .tag{display:none}
+footer{margin-top:12px}
+footer div{display:flex;gap:15px;flex-wrap:wrap}
+@media(max-width:680px){.buttons{gap:5px}button{font-size:13px;padding:6px 9px}nav{margin:11px 0}#bar:after{width:32px;height:32px}header{gap:5px}.tag{font-size:11px;top:8px}}
+</style>
+<main>
+<header><h1>山麓マート · 夏日画风</h1><span>Unity 实机截图　/　同一机位　/　1920 × 1080</span></header>
+<nav aria-label="选择画风">
+<div class="buttons">
+<button data-look="Film" aria-pressed="true">盛夏映画</button>
+<button data-look="Cel" aria-pressed="false">复古赛璐璐</button>
+<button data-look="Rally" aria-pressed="false">山道竞速</button>
+</div>
+<div class="buttons">
+<button id="before">看原版</button>
+<button id="split">左右对比</button>
+<button id="after">看新版</button>
+</div>
+</nav>
+<div id="viewer">
+<img id="current" alt="盛夏映画" src="Look-Film.png">
+<img id="previous" alt="上一版街区画面" src="Station-BeforeSummer.png">
+<div id="bar"></div>
+<span id="old" class="tag">原版</span>
+<span id="now" class="tag">盛夏映画</span>
+<input type="range" value="36" min="0" max="100" id="slider" aria-label="原版画面所占百分比">
+</div>
+<footer>
+<span>拖动分界线看变化。按 1、2、3 切换画风，试玩版内按 F6。</span>
+<div><a id="side" href="Road-Film.png">同款车侧景 ↗</a><a id="full" href="Look-Film.png">查看原图 ↗</a><a href="Boarding.mp4">实机短片 ↗</a></div>
+</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const views=Array.from(document.querySelectorAll('[data-look]'))
+function divide(n){
+  el('slider').value=n
+  el('viewer').style.setProperty('--x',n+'%')
+  el('viewer').classList.toggle('plain',n===0||n===100)
+  el('old').hidden=n<13
+  el('now').hidden=n>82
+}
+function select(button){
+  const key=button.dataset.look
+  for(const item of views)item.setAttribute('aria-pressed',String(button===item))
+  el('current').src='Look-'+key+'.png'
+  el('full').href='Look-'+key+'.png'
+  el('side').href='Road-'+key+'.png'
+  el('current').alt=el('now').textContent=button.textContent
+  if(el('slider').value==100)divide(0)
+}
+for(const button of views)button.onclick=()=>select(button)
+el('before').onclick=()=>divide(100)
+el('after').onclick=()=>divide(0)
+el('split').onclick=()=>divide(50)
+el('slider').oninput=e=>divide(+e.target.value)
+document.addEventListener('keydown',e=>{
+  if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[123]$/.test(e.key))select(views[+e.key-1])
+})
+divide(36)
+</script>
+</html>

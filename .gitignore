@@ -1,0 +1,15 @@
+.tools/
+Builds/
+Foothill/Library/
+Foothill/Temp/
+Foothill/Logs/
+Foothill/obj/
+Foothill/UserSettings/
+# Unity captures are published from Preview/ only.
+/Foothill/*.png
+/Foothill/*.mp4
+/Foothill/*.log
+*.blend1
+*.blend2
+*.csproj
+*.sln
